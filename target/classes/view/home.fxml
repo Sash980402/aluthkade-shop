@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+<?import javafx.geometry.Insets?>
+
+
+<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: linear-gradient(to bottom, #f0f2f5, #ffffff);" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.HomeController">
+   <children>
+      <!-- Header Section -->
+      <Rectangle arcHeight="0.0" arcWidth="0.0" fill="linear-gradient(to right, #1e3c72, #2a5298)" height="120.0" stroke="transparent" strokeType="INSIDE" width="800.0" />
+      
+      <Label layoutX="50.0" layoutY="35.0" text="🏢" textFill="white">
+         <font>
+            <Font size="40.0" />
+         </font>
+      </Label>
+      
+      <Label layoutX="110.0" layoutY="25.0" text="INVENTORY MANAGEMENT SYSTEM" textFill="white">
+         <font>
+            <Font size="28.0" />
+         </font>
+      </Label>
+      
+      <Label layoutX="110.0" layoutY="60.0" text="Manage Customers &amp; Items Efficiently" textFill="#e8f4fd">
+         <font>
+            <Font size="14.0" />
+         </font>
+      </Label>
+      
+      <!-- Main Content Area -->
+      <VBox layoutX="30.0" layoutY="160.0" spacing="40.0" prefWidth="740.0">
+         <children>
+            <!-- Welcome Message -->
+            <Label text="Welcome to Your Dashboard" textFill="#2a5298">
+               <font>
+                  <Font size="26.0" />
+               </font>
+               <VBox.margin>
+                  <Insets bottom="30.0" />
+               </VBox.margin>
+            </Label>
+            
+            <!-- First Row: Customer and Item -->
+            <HBox spacing="30.0" alignment="CENTER">
+               <children>
+                  <!-- Customer Management Card -->
+                  <StackPane style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);" prefWidth="220.0" prefHeight="180.0">
+                     <children>
+                        <Rectangle arcHeight="15.0" arcWidth="15.0" fill="white" height="180.0" stroke="#e0e6ed" strokeType="INSIDE" strokeWidth="1.0" width="220.0" />
+                        <VBox alignment="CENTER" spacing="12.0">
+                           <children>
+                              <Label text="👥" textFill="#4CAF50">
+                                 <font>
+                                    <Font size="45.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Customer Management" textFill="#2a5298">
+                                 <font>
+                                    <Font size="16.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Manage Customer Data" textFill="#666666" alignment="CENTER">
+                                 <font>
+                                    <Font size="11.0" />
+                                 </font>
+                              </Label>
+                              <Button mnemonicParsing="false" onAction="#btnCustomerAddOnAction" style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-weight: bold; -fx-font-size: 12px;" text="Open Customer Form" prefWidth="150.0" prefHeight="35.0" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </StackPane>
+                  
+                  <!-- Item Management Card -->
+                  <StackPane style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);" prefWidth="220.0" prefHeight="180.0">
+                     <children>
+                        <Rectangle arcHeight="15.0" arcWidth="15.0" fill="white" height="180.0" stroke="#e0e6ed" strokeType="INSIDE" strokeWidth="1.0" width="220.0" />
+                        <VBox alignment="CENTER" spacing="12.0">
+                           <children>
+                              <Label text="📦" textFill="#2196F3">
+                                 <font>
+                                    <Font size="45.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Item Management" textFill="#2a5298">
+                                 <font>
+                                    <Font size="16.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Manage Inventory Items" textFill="#666666" alignment="CENTER">
+                                 <font>
+                                    <Font size="11.0" />
+                                 </font>
+                              </Label>
+                              <Button mnemonicParsing="false" onAction="#btnItemAddOnAction" style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-weight: bold; -fx-font-size: 12px;" text="Open Item Form" prefWidth="150.0" prefHeight="35.0" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </StackPane>
+                  
+                  <!-- Order Management Card -->
+                  <StackPane style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);" prefWidth="220.0" prefHeight="180.0">
+                     <children>
+                        <Rectangle arcHeight="15.0" arcWidth="15.0" fill="white" height="180.0" stroke="#e0e6ed" strokeType="INSIDE" strokeWidth="1.0" width="220.0" />
+                        <VBox alignment="CENTER" spacing="12.0">
+                           <children>
+                              <Label text="🛒" textFill="#FF9800">
+                                 <font>
+                                    <Font size="45.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Order Management" textFill="#2a5298">
+                                 <font>
+                                    <Font size="16.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Manage Customer Orders" textFill="#666666" alignment="CENTER">
+                                 <font>
+                                    <Font size="11.0" />
+                                 </font>
+                              </Label>
+                              <Button mnemonicParsing="false" onAction="#btnOrderOpenOnAction" style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-weight: bold; -fx-font-size: 12px;" text="Open Order Form" prefWidth="150.0" prefHeight="35.0" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </StackPane>
+               </children>
+            </HBox>
+            
+            <!-- Footer Info -->
+            <VBox alignment="CENTER" spacing="5.0">
+               <children>
+                  <Label text="✨ Features Available:" textFill="#2a5298">
+                     <font>
+                        <Font size="16.0" />
+                     </font>
+                  </Label>
+                  <Label text="• Complete CRUD Operations • Advanced Search • Data Validation • Modern UI Design" textFill="#666666" alignment="CENTER">
+                     <font>
+                        <Font size="12.0" />
+                     </font>
+                  </Label>
+               </children>
+               <VBox.margin>
+                  <Insets top="30.0" />
+               </VBox.margin>
+            </VBox>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

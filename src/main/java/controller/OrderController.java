@@ -1,0 +1,226 @@
+package controller;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import model.Order;
+
+import java.net.URL;
+import java.util.ResourceBundle;
+
+public class OrderController implements Initializable {
+
+    @FXML
+    public TableView tblOrder;
+
+    @FXML
+    private TableColumn colId;
+
+    @FXML
+    private TableColumn colCustomer;
+
+    @FXML
+    private TableColumn colItem;
+
+    @FXML
+    private TableColumn colQty;
+
+    @FXML
+    private TableColumn colTotal;
+
+    @FXML
+    private TextField txtId;
+
+    @FXML
+    private TextField txtCustomer;
+
+    @FXML
+    private TextField txtItem;
+
+    @FXML
+    private TextField txtQty;
+
+    @FXML
+    private TextField txtPrice;
+
+    @FXML
+    private TextField txtSearch;
+
+    private ObservableList<Order> orderList = FXCollections.observableArrayList();
+    private Order selectedRow = null;
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        setupTable();
+        setupSelection();
+
+    }
+
+    private void setupTable() {
+        colId.setCellValueFactory(new PropertyValueFactory("id"));
+        colCustomer.setCellValueFactory(new PropertyValueFactory("customerId"));
+        colItem.setCellValueFactory(new PropertyValueFactory("itemId"));
+        colQty.setCellValueFactory(new PropertyValueFactory("qty"));
+        colTotal.setCellValueFactory(new PropertyValueFactory("total"));
+
+
+        colTotal.setCellFactory(column -> new TableCell<Order, Double>() {
+            @Override
+            protected void updateItem(Double value, boolean empty) {
+                super.updateItem(value, empty);
+                if (empty || value == null) {
+                    setText(null);
+                } else {
+                    setText(String.format("Rs%,.2f", value));
+                }
+            }
+        });
+
+        tblOrder.setItems(orderList);
+    }
+
+    private void setupSelection() {
+        tblOrder.getSelectionModel().selectedItemProperty().addListener((obs, old, val) -> {
+            if (val != null) {
+                selectedRow = (Order) val;
+                loadToForm(selectedRow);
+            }
+        });
+    }
+
+    private void loadToForm(Order row) {
+        txtId.setText(row.getId());
+        txtCustomer.setText(row.getCustomerId());
+        txtItem.setText(row.getItemId());
+        txtQty.setText(String.valueOf(row.getQty()));
+        txtPrice.setText(String.valueOf(row.getPrice()));
+    }
+
+
+
+    @FXML
+    void onAdd(ActionEvent e) {
+        if (!validate()) return;
+        Order row = buildFromForm();
+        if (exists(row.getId())) {
+            alert("Error", "Order ID already exists", Alert.AlertType.ERROR);
+            return;
+        }
+        orderList.add(row);
+        clear();
+        alert("Success", "Order added", Alert.AlertType.INFORMATION);
+    }
+
+    @FXML
+    void onUpdate(ActionEvent e) {
+        if (selectedRow == null) {
+            alert("Error", "Select a row to update", Alert.AlertType.ERROR);
+            return;
+        }
+        if (!validate()) return;
+        Order updated = buildFromForm();
+        // handle ID change conflict
+        if (!selectedRow.getId().equals(updated.getId()) && exists(updated.getId())) {
+            alert("Error", "Order ID already exists", Alert.AlertType.ERROR);
+            return;
+        }
+        orderList.remove(selectedRow);
+        orderList.add(updated);
+        selectedRow = null;
+        clear();
+        alert("Success", "Order updated", Alert.AlertType.INFORMATION);
+    }
+
+    @FXML
+    void onDelete(ActionEvent e) {
+        if (selectedRow == null) {
+            alert("Error", "Select a row to delete", Alert.AlertType.ERROR);
+            return;
+        }
+        Alert c = new Alert(Alert.AlertType.CONFIRMATION, "Delete order " + selectedRow.getId() + "?", ButtonType.OK, ButtonType.CANCEL);
+        c.showAndWait().ifPresent(btn -> {
+            if (btn == ButtonType.OK) {
+                orderList.remove(selectedRow);
+                selectedRow = null;
+                clear();
+                alert("Success", "Order deleted", Alert.AlertType.INFORMATION);
+            }
+        });
+    }
+
+    @FXML
+    void onSearch(ActionEvent e) {
+        String q = txtSearch.getText().trim().toLowerCase();
+        if (q.isEmpty()) {
+            tblOrder.setItems(orderList);
+            return;
+        }
+        ObservableList<Order> filtered = FXCollections.observableArrayList();
+        for (Order r : orderList) {
+            if (r.getId().toLowerCase().contains(q) ||
+                r.getCustomerId().toLowerCase().contains(q)) {
+                filtered.add(r);
+            }
+        }
+        tblOrder.setItems(filtered);
+    }
+
+    @FXML
+    void onReload(ActionEvent e) {
+        tblOrder.setItems(orderList);
+        clear();
+        selectedRow = null;
+    }
+
+    @FXML
+    void onClear(ActionEvent e) {
+        clear();
+        selectedRow = null;
+    }
+
+    private boolean validate() {
+        if (txtId.getText().trim().isEmpty()) { alert("Validation", "Order ID required", Alert.AlertType.ERROR); txtId.requestFocus(); return false; }
+        if (txtCustomer.getText().trim().isEmpty()) { alert("Validation", "Customer ID required", Alert.AlertType.ERROR); txtCustomer.requestFocus(); return false; }
+        if (txtItem.getText().trim().isEmpty()) { alert("Validation", "Item ID required", Alert.AlertType.ERROR); txtItem.requestFocus(); return false; }
+        if (txtQty.getText().trim().isEmpty()) { alert("Validation", "Quantity required", Alert.AlertType.ERROR); txtQty.requestFocus(); return false; }
+        if (txtPrice.getText().trim().isEmpty()) { alert("Validation", "Price required", Alert.AlertType.ERROR); txtPrice.requestFocus(); return false; }
+        try { int q = Integer.parseInt(txtQty.getText().trim()); if (q <= 0) { alert("Validation", "Quantity must be > 0", Alert.AlertType.ERROR); return false; } } catch (NumberFormatException ex) { alert("Validation", "Quantity must be a number", Alert.AlertType.ERROR); return false; }
+        try { double p = Double.parseDouble(txtPrice.getText().trim()); if (p < 0) { alert("Validation", "Price cannot be negative", Alert.AlertType.ERROR); return false; } } catch (NumberFormatException ex) { alert("Validation", "Price must be a number", Alert.AlertType.ERROR); return false; }
+        return true;
+    }
+
+    private boolean exists(String id) {
+        for (Order r : orderList) if (r.getId().equals(id)) return true; return false;
+    }
+
+    private Order buildFromForm() {
+        String id = txtId.getText().trim();
+        String customer = txtCustomer.getText().trim();
+        String item = txtItem.getText().trim();
+        int qty = Integer.parseInt(txtQty.getText().trim());
+        double price = Double.parseDouble(txtPrice.getText().trim());
+        return new Order(id, customer, item, qty, price);
+    }
+
+    private void clear() {
+        txtId.clear();
+        txtCustomer.clear();
+        txtItem.clear();
+        txtQty.clear();
+        txtPrice.clear();
+        txtSearch.clear();
+        txtId.requestFocus();
+    }
+
+    private void alert(String title, String msg, Alert.AlertType type) {
+        Alert a = new Alert(type);
+        a.setTitle(title);
+        a.setHeaderText(null);
+        a.setContentText(msg);
+        a.showAndWait();
+    }
+}
