@@ -1,5 +1,6 @@
 package controller;
 
+import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -51,7 +52,6 @@ public class ItemController implements Initializable {
     @FXML
     private TextField txtSearch;
 
-    private ObservableList<Item> itemObservableList = FXCollections.observableArrayList();
     private Item selectedItem = null;
 
     @Override
@@ -105,7 +105,7 @@ public class ItemController implements Initializable {
                 return;
             }
 
-            itemObservableList.add(item);
+            DBConnection.getInstance().getItemObservableList().add(item);
             loadTable();
             clearForm();
             showAlert("Success", "Item added successfully!", Alert.AlertType.INFORMATION);
@@ -121,7 +121,7 @@ public class ItemController implements Initializable {
 
         if (validateInput()) {
 
-            itemObservableList.remove(selectedItem);
+            DBConnection.getInstance().getItemObservableList().remove(selectedItem);
 
             Item updatedItem = new Item();
             updatedItem.setId(txtid.getText().trim());
@@ -132,11 +132,11 @@ public class ItemController implements Initializable {
 
             if (!selectedItem.getId().equals(updatedItem.getId()) && isItemExists(updatedItem.getId())) {
                 showAlert("Error", "Item with ID " + updatedItem.getId() + " already exists!", Alert.AlertType.ERROR);
-                itemObservableList.add(selectedItem);
+                DBConnection.getInstance().getItemObservableList().add(selectedItem);
                 return;
             }
 
-            itemObservableList.add(updatedItem);
+            DBConnection.getInstance().getItemObservableList().add(updatedItem);
             loadTable();
             clearForm();
             selectedItem = null;
@@ -158,7 +158,7 @@ public class ItemController implements Initializable {
 
         confirmAlert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                itemObservableList.remove(selectedItem);
+                DBConnection.getInstance().getItemObservableList().remove(selectedItem);
                 loadTable();
                 clearForm();
                 selectedItem = null;
@@ -178,7 +178,7 @@ public class ItemController implements Initializable {
 
         ObservableList<Item> filteredList = FXCollections.observableArrayList();
         
-        for (Item item : itemObservableList) {
+        for (Item item : DBConnection.getInstance().getItemObservableList()) {
             if (item.getName().toLowerCase().contains(searchText) ||
                 item.getTitle().toLowerCase().contains(searchText)) {
                 filteredList.add(item);
@@ -272,7 +272,7 @@ public class ItemController implements Initializable {
     }
 
     private boolean isItemExists(String id) {
-        for (Item item : itemObservableList) {
+        for (Item item : DBConnection.getInstance().getItemObservableList()) {
             if (item.getId().equals(id)) {
                 return true;
             }
@@ -309,7 +309,7 @@ public class ItemController implements Initializable {
             }
         });
         
-        tblItem.setItems(itemObservableList);
+        tblItem.setItems(DBConnection.getInstance().getItemObservableList());
     }
 
     private void showAlert(String title, String content, Alert.AlertType alertType) {

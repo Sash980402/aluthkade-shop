@@ -1,5 +1,6 @@
 package controller;
 
+import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -50,7 +51,6 @@ public class OrderController implements Initializable {
     @FXML
     private TextField txtSearch;
 
-    private ObservableList<Order> orderList = FXCollections.observableArrayList();
     private Order selectedRow = null;
 
     @Override
@@ -80,7 +80,7 @@ public class OrderController implements Initializable {
             }
         });
 
-        tblOrder.setItems(orderList);
+        tblOrder.setItems(DBConnection.getInstance().getOrderObservableList());
     }
 
     private void setupSelection() {
@@ -110,7 +110,7 @@ public class OrderController implements Initializable {
             alert("Error", "Order ID already exists", Alert.AlertType.ERROR);
             return;
         }
-        orderList.add(row);
+        DBConnection.getInstance().getOrderObservableList().add(row);
         clear();
         alert("Success", "Order added", Alert.AlertType.INFORMATION);
     }
@@ -128,8 +128,8 @@ public class OrderController implements Initializable {
             alert("Error", "Order ID already exists", Alert.AlertType.ERROR);
             return;
         }
-        orderList.remove(selectedRow);
-        orderList.add(updated);
+        DBConnection.getInstance().getOrderObservableList().remove(selectedRow);
+        DBConnection.getInstance().getOrderObservableList().add(updated);
         selectedRow = null;
         clear();
         alert("Success", "Order updated", Alert.AlertType.INFORMATION);
@@ -144,7 +144,7 @@ public class OrderController implements Initializable {
         Alert c = new Alert(Alert.AlertType.CONFIRMATION, "Delete order " + selectedRow.getId() + "?", ButtonType.OK, ButtonType.CANCEL);
         c.showAndWait().ifPresent(btn -> {
             if (btn == ButtonType.OK) {
-                orderList.remove(selectedRow);
+                DBConnection.getInstance().getOrderObservableList().remove(selectedRow);
                 selectedRow = null;
                 clear();
                 alert("Success", "Order deleted", Alert.AlertType.INFORMATION);
@@ -156,11 +156,11 @@ public class OrderController implements Initializable {
     void onSearch(ActionEvent e) {
         String q = txtSearch.getText().trim().toLowerCase();
         if (q.isEmpty()) {
-            tblOrder.setItems(orderList);
+            tblOrder.setItems(DBConnection.getInstance().getOrderObservableList());
             return;
         }
         ObservableList<Order> filtered = FXCollections.observableArrayList();
-        for (Order r : orderList) {
+        for (Order r : DBConnection.getInstance().getOrderObservableList()) {
             if (r.getId().toLowerCase().contains(q) ||
                 r.getCustomerId().toLowerCase().contains(q)) {
                 filtered.add(r);
@@ -171,7 +171,7 @@ public class OrderController implements Initializable {
 
     @FXML
     void onReload(ActionEvent e) {
-        tblOrder.setItems(orderList);
+        tblOrder.setItems(DBConnection.getInstance().getOrderObservableList());
         clear();
         selectedRow = null;
     }
@@ -194,7 +194,7 @@ public class OrderController implements Initializable {
     }
 
     private boolean exists(String id) {
-        for (Order r : orderList) if (r.getId().equals(id)) return true; return false;
+        for (Order r : DBConnection.getInstance().getOrderObservableList()) if (r.getId().equals(id)) return true; return false;
     }
 
     private Order buildFromForm() {

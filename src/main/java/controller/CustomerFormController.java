@@ -1,5 +1,6 @@
 package controller;
 
+import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -44,7 +45,6 @@ public class CustomerFormController implements Initializable {
     @FXML
     private TextField txtSearch;
 
-    private ObservableList<Customer> customerObservableList = FXCollections.observableArrayList();
     private Customer selectedCustomer = null;
 
     @Override
@@ -86,7 +86,7 @@ public class CustomerFormController implements Initializable {
                 return;
             }
 
-            customerObservableList.add(customer);
+            DBConnection.getInstance().getCustomerObservableList().add(customer);
             loadTable();
             clearForm();
             showAlert("Success", "Customer added successfully!", Alert.AlertType.INFORMATION);
@@ -102,7 +102,7 @@ public class CustomerFormController implements Initializable {
 
         if (validateInput()) {
 
-            customerObservableList.remove(selectedCustomer);
+            DBConnection.getInstance().getCustomerObservableList().remove(selectedCustomer);
             
 
             Customer updatedCustomer = new Customer();
@@ -114,11 +114,11 @@ public class CustomerFormController implements Initializable {
 
             if (!selectedCustomer.getId().equals(updatedCustomer.getId()) && isCustomerExists(updatedCustomer.getId())) {
                 showAlert("Error", "Customer with ID " + updatedCustomer.getId() + " already exists!", Alert.AlertType.ERROR);
-                customerObservableList.add(selectedCustomer); // Restore the original
+                DBConnection.getInstance().getCustomerObservableList().add(selectedCustomer); // Restore the original
                 return;
             }
 
-            customerObservableList.add(updatedCustomer);
+            DBConnection.getInstance().getCustomerObservableList().add(updatedCustomer);
             loadTable();
             clearForm();
             selectedCustomer = null;
@@ -140,7 +140,7 @@ public class CustomerFormController implements Initializable {
 
         confirmAlert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                customerObservableList.remove(selectedCustomer);
+                DBConnection.getInstance().getCustomerObservableList().remove(selectedCustomer);
                 loadTable();
                 clearForm();
                 selectedCustomer = null;
@@ -160,7 +160,7 @@ public class CustomerFormController implements Initializable {
 
         ObservableList<Customer> filteredList = FXCollections.observableArrayList();
         
-        for (Customer customer : customerObservableList) {
+        for (Customer customer : DBConnection.getInstance().getCustomerObservableList()) {
             if (customer.getId().toLowerCase().contains(searchText) ||
                 customer.getName().toLowerCase().contains(searchText) ||
                 customer.getAddress().toLowerCase().contains(searchText) ||
@@ -235,7 +235,7 @@ public class CustomerFormController implements Initializable {
     }
 
     private boolean isCustomerExists(String id) {
-        for (Customer customer : customerObservableList) {
+        for (Customer customer : DBConnection.getInstance().getCustomerObservableList()) {
             if (customer.getId().equals(id)) {
                 return true;
             }
@@ -270,7 +270,7 @@ public class CustomerFormController implements Initializable {
             }
         });
         
-        tblCustomer.setItems(customerObservableList);
+        tblCustomer.setItems(DBConnection.getInstance().getCustomerObservableList());
     }
 
     private void showAlert(String title, String content, Alert.AlertType alertType) {
