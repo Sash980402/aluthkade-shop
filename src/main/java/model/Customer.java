@@ -1,14 +1,15 @@
 package model;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
 public class Customer {
     private String id;
     private String name;
     private String address;
     private Double salary;
-
-    public void setId(String id) {
-        this.id = id;
-    }
 
     @Override
     public String toString() {
@@ -18,34 +19,6 @@ public class Customer {
                 ", address='" + address + '\'' +
                 ", salary=" + salary +
                 '}';
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public void setSalary(Double salary) {
-        this.salary = salary;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public Double getSalary() {
-        return salary;
     }
 
     public Customer(String id, String name, String address, Double salary) {

@@ -1,5 +1,10 @@
 package model;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
 public class Order {
     private String id;
     private String customerId;
@@ -16,21 +21,6 @@ public class Order {
         this.qty = qty;
         this.price = price;
     }
-
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
-
-    public String getCustomerId() { return customerId; }
-    public void setCustomerId(String customerId) { this.customerId = customerId; }
-
-    public String getItemId() { return itemId; }
-    public void setItemId(String itemId) { this.itemId = itemId; }
-
-    public int getQty() { return qty; }
-    public void setQty(int qty) { this.qty = qty; }
-
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
 
     public double getTotal() { return price * qty; }
 
