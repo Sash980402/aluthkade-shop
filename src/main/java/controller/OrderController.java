@@ -60,7 +60,10 @@ public class OrderController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         setupTable();
+        setupTable();
         setupSelection();
+
+
 
     }
 
@@ -117,7 +120,7 @@ public class OrderController implements Initializable {
 
         try {
             Connection con = DBConnection.getInstance().getConnection();
-            PreparedStatement pstm = con.prepareStatement("INSERT INTO orders (id, customer_id, item_id, qty, price) VALUES (?, ?, ?, ?, ?)");
+            PreparedStatement pstm = con.prepareStatement("INSERT INTO `order` (id, customer_id, item_id, qty, price) VALUES (?, ?, ?, ?, ?)");
             pstm.setString(1, row.getId());
             pstm.setString(2, row.getCustomerId());
             pstm.setString(3, row.getItemId());
@@ -128,6 +131,7 @@ public class OrderController implements Initializable {
             alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
             return;
         }
+        setupTable();
         clear();
         alert("Success", "Order added", Alert.AlertType.INFORMATION);
     }
@@ -146,7 +150,7 @@ public class OrderController implements Initializable {
         }
         try {
             Connection con = DBConnection.getInstance().getConnection();
-            PreparedStatement ps = con.prepareStatement("UPDATE orders SET id=?, customer_id=?, item_id=?, qty=?, price=? WHERE id=?");
+            PreparedStatement ps = con.prepareStatement("UPDATE `order` SET id=?, customer_id=?, item_id=?, qty=?, price=? WHERE id=?");
             ps.setString(1, updated.getId());
             ps.setString(2, updated.getCustomerId());
             ps.setString(3, updated.getItemId());
@@ -158,6 +162,7 @@ public class OrderController implements Initializable {
             alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
             return;
         }
+        setupTable();
         selectedRow = null;
         clear();
         alert("Success", "Order updated", Alert.AlertType.INFORMATION);
@@ -174,13 +179,14 @@ public class OrderController implements Initializable {
             if (btn == ButtonType.OK) {
                 try {
                     Connection con = DBConnection.getInstance().getConnection();
-                    PreparedStatement ps = con.prepareStatement("DELETE FROM orders WHERE id=?");
+                    PreparedStatement ps = con.prepareStatement("DELETE FROM `order` WHERE id=?");
                     ps.setString(1, selectedRow.getId());
                     ps.executeUpdate();
                 } catch (SQLException ex) {
                     alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
                     return;
                 }
+                setupTable();
                 selectedRow = null;
                 clear();
                 alert("Success", "Order deleted", Alert.AlertType.INFORMATION);
@@ -232,7 +238,7 @@ public class OrderController implements Initializable {
     private boolean exists(String id) {
         try {
             Connection con = DBConnection.getInstance().getConnection();
-            PreparedStatement ps = con.prepareStatement("SELECT * FROM orders WHERE id=?");
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM `order` WHERE id=?");
             ps.setString(1, id);
             ResultSet rs = ps.executeQuery();
             return rs.next();
@@ -273,7 +279,7 @@ public class OrderController implements Initializable {
         ObservableList<Order> list = FXCollections.observableArrayList();
         try {
             Connection con = DBConnection.getInstance().getConnection();
-            PreparedStatement ps = con.prepareStatement("SELECT id, customer_id, item_id, qty, price FROM orders");
+            PreparedStatement ps = con.prepareStatement("SELECT id, customer_id, item_id, qty, price FROM `order` ");
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Order ord =  new Order();
