@@ -11,6 +11,10 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import model.Order;
 
 import java.net.URL;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ResourceBundle;
 
 public class OrderController implements Initializable {
@@ -80,7 +84,7 @@ public class OrderController implements Initializable {
             }
         });
 
-        tblOrder.setItems(DBConnection.getInstance().getOrderObservableList());
+        tblOrder.setItems(getAllOrders());
     }
 
     private void setupSelection() {
@@ -110,7 +114,20 @@ public class OrderController implements Initializable {
             alert("Error", "Order ID already exists", Alert.AlertType.ERROR);
             return;
         }
-        DBConnection.getInstance().getOrderObservableList().add(row);
+
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement pstm = con.prepareStatement("INSERT INTO orders (id, customer_id, item_id, qty, price) VALUES (?, ?, ?, ?, ?)");
+            pstm.setString(1, row.getId());
+            pstm.setString(2, row.getCustomerId());
+            pstm.setString(3, row.getItemId());
+            pstm.setInt(4, row.getQty());
+            pstm.setDouble(5, row.getPrice());
+            pstm.executeUpdate();
+        } catch (SQLException ex) {
+            alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
+            return;
+        }
         clear();
         alert("Success", "Order added", Alert.AlertType.INFORMATION);
     }
@@ -123,13 +140,24 @@ public class OrderController implements Initializable {
         }
         if (!validate()) return;
         Order updated = buildFromForm();
-        // handle ID change conflict
         if (!selectedRow.getId().equals(updated.getId()) && exists(updated.getId())) {
             alert("Error", "Order ID already exists", Alert.AlertType.ERROR);
             return;
         }
-        DBConnection.getInstance().getOrderObservableList().remove(selectedRow);
-        DBConnection.getInstance().getOrderObservableList().add(updated);
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement ps = con.prepareStatement("UPDATE orders SET id=?, customer_id=?, item_id=?, qty=?, price=? WHERE id=?");
+            ps.setString(1, updated.getId());
+            ps.setString(2, updated.getCustomerId());
+            ps.setString(3, updated.getItemId());
+            ps.setInt(4, updated.getQty());
+            ps.setDouble(5, updated.getPrice());
+            ps.setString(6, selectedRow.getId());
+            ps.executeUpdate();
+        } catch (SQLException ex) {
+            alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
+            return;
+        }
         selectedRow = null;
         clear();
         alert("Success", "Order updated", Alert.AlertType.INFORMATION);
@@ -144,7 +172,15 @@ public class OrderController implements Initializable {
         Alert c = new Alert(Alert.AlertType.CONFIRMATION, "Delete order " + selectedRow.getId() + "?", ButtonType.OK, ButtonType.CANCEL);
         c.showAndWait().ifPresent(btn -> {
             if (btn == ButtonType.OK) {
-                DBConnection.getInstance().getOrderObservableList().remove(selectedRow);
+                try {
+                    Connection con = DBConnection.getInstance().getConnection();
+                    PreparedStatement ps = con.prepareStatement("DELETE FROM orders WHERE id=?");
+                    ps.setString(1, selectedRow.getId());
+                    ps.executeUpdate();
+                } catch (SQLException ex) {
+                    alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
+                    return;
+                }
                 selectedRow = null;
                 clear();
                 alert("Success", "Order deleted", Alert.AlertType.INFORMATION);
@@ -156,11 +192,11 @@ public class OrderController implements Initializable {
     void onSearch(ActionEvent e) {
         String q = txtSearch.getText().trim().toLowerCase();
         if (q.isEmpty()) {
-            tblOrder.setItems(DBConnection.getInstance().getOrderObservableList());
+            tblOrder.setItems(getAllOrders());
             return;
         }
         ObservableList<Order> filtered = FXCollections.observableArrayList();
-        for (Order r : DBConnection.getInstance().getOrderObservableList()) {
+        for (Order r : getAllOrders()) {
             if (r.getId().toLowerCase().contains(q) ||
                 r.getCustomerId().toLowerCase().contains(q)) {
                 filtered.add(r);
@@ -171,7 +207,7 @@ public class OrderController implements Initializable {
 
     @FXML
     void onReload(ActionEvent e) {
-        tblOrder.setItems(DBConnection.getInstance().getOrderObservableList());
+        tblOrder.setItems(getAllOrders());
         clear();
         selectedRow = null;
     }
@@ -194,7 +230,16 @@ public class OrderController implements Initializable {
     }
 
     private boolean exists(String id) {
-        for (Order r : DBConnection.getInstance().getOrderObservableList()) if (r.getId().equals(id)) return true; return false;
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement ps = con.prepareStatement("SELECT 1 FROM orders WHERE id=?");
+            ps.setString(1, id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+        }catch (SQLException ex){
+            alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
+            return false;
+        }
     }
 
     private Order buildFromForm() {
@@ -222,5 +267,26 @@ public class OrderController implements Initializable {
         a.setHeaderText(null);
         a.setContentText(msg);
         a.showAndWait();
+    }
+
+    private ObservableList<Order> getAllOrders() {
+        ObservableList<Order> list = FXCollections.observableArrayList();
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement ps = con.prepareStatement("SELECT id, customer_id, item_id, qty, price FROM orders");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Order ord =  new Order();
+                ord.setId(rs.getString("id"));
+                ord.setCustomerId(rs.getString("customer_id"));
+                ord.setItemId(rs.getString("item_id"));
+                ord.setQty(rs.getInt("qty"));
+                ord.setPrice(rs.getDouble("price"));
+                list.add(ord);
+            }
+        } catch (SQLException ex) {
+            alert("DB Error", ex.getMessage(), Alert.AlertType.ERROR);
+        }
+        return list;
     }
 }
