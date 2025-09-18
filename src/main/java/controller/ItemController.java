@@ -12,13 +12,17 @@ import model.Item;
 import util.Category;
 
 import java.net.URL;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ResourceBundle;
 
 public class ItemController implements Initializable {
 
     @FXML
     public TableView tblItem;
-    
+
     @FXML
     private TableColumn colid;
 
@@ -105,7 +109,19 @@ public class ItemController implements Initializable {
                 return;
             }
 
-            DBConnection.getInstance().getItemObservableList().add(item);
+            try {
+                Connection con = DBConnection.getInstance().getConnection();
+                PreparedStatement ps = con.prepareStatement("INSERT INTO item (id, name, title, quantity, price) VALUES (?, ?, ?, ?, ?)");
+                ps.setString(1, item.getId());
+                ps.setString(2, item.getName());
+                ps.setString(3, item.getTitle());
+                ps.setInt(4, item.getQuantity());
+                ps.setDouble(5, item.getPrice());
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                showAlert("DB Error", e.getMessage(), Alert.AlertType.ERROR);
+                return;
+            }
             loadTable();
             clearForm();
             showAlert("Success", "Item added successfully!", Alert.AlertType.INFORMATION);
@@ -120,9 +136,6 @@ public class ItemController implements Initializable {
         }
 
         if (validateInput()) {
-
-            DBConnection.getInstance().getItemObservableList().remove(selectedItem);
-
             Item updatedItem = new Item();
             updatedItem.setId(txtid.getText().trim());
             updatedItem.setName(txtname.getText().trim());
@@ -132,11 +145,23 @@ public class ItemController implements Initializable {
 
             if (!selectedItem.getId().equals(updatedItem.getId()) && isItemExists(updatedItem.getId())) {
                 showAlert("Error", "Item with ID " + updatedItem.getId() + " already exists!", Alert.AlertType.ERROR);
-                DBConnection.getInstance().getItemObservableList().add(selectedItem);
                 return;
             }
 
-            DBConnection.getInstance().getItemObservableList().add(updatedItem);
+            try {
+                Connection con = DBConnection.getInstance().getConnection();
+                PreparedStatement ps = con.prepareStatement("UPDATE item SET id=?, name=?, title=?, quantity=?, price=? WHERE id=?");
+                ps.setString(1, updatedItem.getId());
+                ps.setString(2, updatedItem.getName());
+                ps.setString(3, updatedItem.getTitle());
+                ps.setInt(4, updatedItem.getQuantity());
+                ps.setDouble(5, updatedItem.getPrice());
+                ps.setString(6, selectedItem.getId());
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                showAlert("DB Error", e.getMessage(), Alert.AlertType.ERROR);
+                return;
+            }
             loadTable();
             clearForm();
             selectedItem = null;
@@ -158,7 +183,15 @@ public class ItemController implements Initializable {
 
         confirmAlert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                DBConnection.getInstance().getItemObservableList().remove(selectedItem);
+                try {
+                    Connection con = DBConnection.getInstance().getConnection();
+                    PreparedStatement ps = con.prepareStatement("DELETE FROM item WHERE id=?");
+                    ps.setString(1, selectedItem.getId());
+                    ps.executeUpdate();
+                } catch (SQLException e) {
+                    showAlert("DB Error", e.getMessage(), Alert.AlertType.ERROR);
+                    return;
+                }
                 loadTable();
                 clearForm();
                 selectedItem = null;
@@ -170,15 +203,14 @@ public class ItemController implements Initializable {
     @FXML
     void btnSearchOnAction(ActionEvent event) {
         String searchText = txtSearch.getText().trim().toLowerCase();
-        
+
         if (searchText.isEmpty()) {
             loadTable();
             return;
         }
 
         ObservableList<Item> filteredList = FXCollections.observableArrayList();
-        
-        for (Item item : DBConnection.getInstance().getItemObservableList()) {
+        for (Item item : getAllItems()) {
             if (item.getName().toLowerCase().contains(searchText) ||
                 item.getTitle().toLowerCase().contains(searchText)) {
                 filteredList.add(item);
@@ -272,12 +304,16 @@ public class ItemController implements Initializable {
     }
 
     private boolean isItemExists(String id) {
-        for (Item item : DBConnection.getInstance().getItemObservableList()) {
-            if (item.getId().equals(id)) {
-                return true;
-            }
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement ps = con.prepareStatement("SELECT 1 FROM item WHERE id=?");
+            ps.setString(1, id);
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            showAlert("DB Error", e.getMessage(), Alert.AlertType.ERROR);
+            return false;
         }
-        return false;
     }
 
     private void clearForm() {
@@ -295,7 +331,7 @@ public class ItemController implements Initializable {
         colqty.setCellValueFactory(new PropertyValueFactory<>("quantity"));
         colprice.setCellValueFactory(new PropertyValueFactory<>("price"));
         colcategory.setCellValueFactory(new PropertyValueFactory<>("title"));
-        
+
 
         colprice.setCellFactory(column -> new TableCell<Item, Double>() {
             @Override
@@ -308,8 +344,29 @@ public class ItemController implements Initializable {
                 }
             }
         });
-        
-        tblItem.setItems(DBConnection.getInstance().getItemObservableList());
+
+        tblItem.setItems(getAllItems());
+    }
+
+    private ObservableList<Item> getAllItems() {
+        ObservableList<Item> items = FXCollections.observableArrayList();
+        try {
+            Connection con = DBConnection.getInstance().getConnection();
+            PreparedStatement ps = con.prepareStatement("SELECT id, name, title, quantity, price FROM item");
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Item i = new Item();
+                i.setId(rs.getString("id"));
+                i.setName(rs.getString("name"));
+                i.setTitle(rs.getString("title"));
+                i.setQuantity(rs.getInt("quantity"));
+                i.setPrice(rs.getDouble("price"));
+                items.add(i);
+            }
+        } catch (SQLException e) {
+            showAlert("DB Error", e.getMessage(), Alert.AlertType.ERROR);
+        }
+        return items;
     }
 
     private void showAlert(String title, String content, Alert.AlertType alertType) {
