@@ -306,7 +306,7 @@ public class ItemController implements Initializable {
     private boolean isItemExists(String id) {
         try {
             Connection con = DBConnection.getInstance().getConnection();
-            PreparedStatement ps = con.prepareStatement("SELECT 1 FROM item WHERE id=?");
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM item WHERE id=?");
             ps.setString(1, id);
             ResultSet rs = ps.executeQuery();
             return rs.next();

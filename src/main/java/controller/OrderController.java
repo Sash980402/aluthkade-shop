@@ -232,7 +232,7 @@ public class OrderController implements Initializable {
     private boolean exists(String id) {
         try {
             Connection con = DBConnection.getInstance().getConnection();
-            PreparedStatement ps = con.prepareStatement("SELECT 1 FROM orders WHERE id=?");
+            PreparedStatement ps = con.prepareStatement("SELECT * FROM orders WHERE id=?");
             ps.setString(1, id);
             ResultSet rs = ps.executeQuery();
             return rs.next();
